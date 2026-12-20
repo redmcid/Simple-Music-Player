@@ -1,14 +1,17 @@
 package com.redmcid.musicplayer.data
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
 import java.io.File
+import java.io.PrintWriter
+import java.io.StringWriter
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-// Log di file privat aplikasi. Sesi sekarang dan sesi sebelumnya disimpan terpisah,
-// jadi baris awal tidak hilang seperti di Logcat sistem yang berbatas.
+// Log di file privat aplikasi. Sesi sekarang dan sesi sebelumnya disimpan terpisah.
+// Stack trace dicatat lengkap, bukan hanya beberapa baris teratas.
 object AppLog {
     private const val CURRENT = "debug.log"
     private const val PREVIOUS = "debug_prev.log"
@@ -33,6 +36,7 @@ object AppLog {
             }
         }
         d("AppLog", "=== sesi baru ===")
+        d("AppLog", "device=${Build.MANUFACTURER} ${Build.MODEL} android=${Build.VERSION.RELEASE} sdk=${Build.VERSION.SDK_INT}")
     }
 
     fun d(tag: String, message: String) {
@@ -42,13 +46,15 @@ object AppLog {
 
     fun e(tag: String, message: String, throwable: Throwable? = null) {
         Log.e(tag, message, throwable)
-        val detail = throwable?.let {
-            " :: ${it.javaClass.simpleName}: ${it.message}" +
-                it.stackTrace.take(4).joinToString("") { f ->
-                    "\n    at ${f.className}.${f.methodName}:${f.lineNumber}"
-                }
-        } ?: ""
+        val detail = throwable?.let { "\n" + stackOf(it) } ?: ""
         write("E", tag, message + detail)
+    }
+
+    // Stack trace lengkap, termasuk penyebab (cause) di dalamnya
+    private fun stackOf(t: Throwable): String {
+        val sw = StringWriter()
+        PrintWriter(sw).use { t.printStackTrace(it) }
+        return sw.toString().trimEnd()
     }
 
     private fun write(level: String, tag: String, message: String) {
