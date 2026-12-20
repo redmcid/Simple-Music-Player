@@ -187,7 +187,7 @@ fun NowPlayingSheet(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    song.artist.ifBlank { stringResource(R.string.unknown_artist) },
+                    artistLabel(song.artist),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
