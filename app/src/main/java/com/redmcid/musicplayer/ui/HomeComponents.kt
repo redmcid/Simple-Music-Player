@@ -46,6 +46,11 @@ internal fun listItemShape(index: Int, lastIndex: Int): Shape {
     return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
+// MediaStore memberi "<unknown>" untuk artis yang tidak diketahui, bukan teks kosong
+@Composable
+internal fun artistLabel(artist: String): String =
+    if (artist.isBlank() || artist == "<unknown>") stringResource(R.string.artist_unknown) else artist
+
 @Composable
 internal fun SongRow(song: Song, isCurrent: Boolean, shape: Shape, onClick: () -> Unit) {
     Row(
@@ -58,7 +63,7 @@ internal fun SongRow(song: Song, isCurrent: Boolean, shape: Shape, onClick: () -
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
             Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             Text(
-                song.artist.ifBlank { stringResource(R.string.unknown_artist) },
+                artistLabel(song.artist),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -104,7 +109,7 @@ internal fun FloatingPillMiniPlayer(
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(song.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
                 Text(
-                    song.artist.ifBlank { stringResource(R.string.unknown_artist) },
+                    artistLabel(song.artist),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.bodySmall,
