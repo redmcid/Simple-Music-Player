@@ -161,11 +161,11 @@ fun SettingsDialog(
                     ), onLanguage
                 )
 
-                item { SettingGroupTitle("Debug") }
+                item { SettingGroupTitle(stringResource(R.string.debug_title)) }
                 item {
                     SettingToggleRow(
-                        title = "Catat log",
-                        description = "Simpan log aplikasi di HP, untuk dibaca tanpa Logcat",
+                        title = stringResource(R.string.debug_log_toggle),
+                        description = stringResource(R.string.debug_log_desc),
                         checked = AppLog.enabled,
                         onCheckedChange = { AppLog.enabled = it }
                     )
@@ -175,8 +175,8 @@ fun SettingsDialog(
                         TextButton(onClick = {
                             logText = AppLog.read()
                             showLog = true
-                        }) { Text("Lihat log") }
-                        TextButton(onClick = { AppLog.clear() }) { Text("Hapus log") }
+                        }) { Text(stringResource(R.string.debug_view_log)) }
+                        TextButton(onClick = { AppLog.clear() }) { Text(stringResource(R.string.debug_clear_log)) }
                     }
                 }
             }
@@ -187,7 +187,7 @@ fun SettingsDialog(
     if (showLog) {
         AlertDialog(
             onDismissRequest = { showLog = false },
-            title = { Text("Log aplikasi") },
+            title = { Text(stringResource(R.string.debug_log_title)) },
             text = {
                 SelectionContainer {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -196,10 +196,12 @@ fun SettingsDialog(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { clipboard.setText(AnnotatedString(logText)) }) { Text("Salin") }
+                TextButton(onClick = { clipboard.setText(AnnotatedString(logText)) }) {
+                    Text(stringResource(R.string.debug_copy))
+                }
             },
             dismissButton = {
-                TextButton(onClick = { showLog = false }) { Text("Tutup") }
+                TextButton(onClick = { showLog = false }) { Text(stringResource(R.string.debug_close)) }
             }
         )
     }
